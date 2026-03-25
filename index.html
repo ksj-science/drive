@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 우리 반 식물 갤러리</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #1a5c2e;
+    --green-mid: #2e8b4a;
+    --green-light: #d4edda;
+    --green-pale: #f0faf3;
+    --accent: #e8a020;
+    --text: #1e2a1e;
+    --muted: #6b7c6b;
+    --card-bg: #ffffff;
+    --bg: #f5faf6;
+    --border: #c8e0cc;
+    --shadow: 0 2px 12px rgba(30,90,46,0.10);
+  }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #1a5c2e 0%, #2e8b4a 60%, #3aaa5e 100%);
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-family: 'Gowun Dodum', sans-serif;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  header p {
+    color: rgba(255,255,255,0.78);
+    font-size: 0.88rem;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── Add form ── */
+  .add-section {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 24px 20px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+  .add-section h2 {
+    font-size: 1rem;
+    color: var(--green-dark);
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .form-row.single { grid-template-columns: 1fr; }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 5px;
+    letter-spacing: 0.03em;
+  }
+  input, textarea, select {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    background: var(--green-pale);
+    outline: none;
+    transition: border-color .18s, background .18s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--green-mid);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .plant-emojis {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .plant-emojis span {
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    transition: border-color .15s, background .15s;
+    user-select: none;
+  }
+  .plant-emojis span:hover { background: var(--green-light); }
+  .plant-emojis span.selected { border-color: var(--green-mid); background: var(--green-light); }
+
+  .btn-submit {
+    width: 100%;
+    padding: 12px;
+    background: var(--green-mid);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: background .18s, transform .12s;
+    margin-top: 4px;
+  }
+  .btn-submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* ── Gallery header ── */
+  .gallery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .gallery-header h2 {
+    font-size: 1.05rem;
+    color: var(--green-dark);
+    font-weight: 700;
+  }
+  .count-badge {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .sort-row {
+    display: flex;
+    gap: 6px;
+  }
+  .sort-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .sort-btn.active {
+    background: var(--green-mid);
+    color: #fff;
+    border-color: var(--green-mid);
+  }
+
+  /* ── Cards ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .plant-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    animation: fadeUp .3s ease;
+    transition: transform .18s, box-shadow .18s;
+  }
+  .plant-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(30,90,46,0.13); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .card-top {
+    background: linear-gradient(135deg, var(--green-light), #e8f5ea);
+    padding: 20px 16px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .card-emoji { font-size: 2.4rem; flex-shrink: 0; line-height: 1; }
+  .card-title-area { flex: 1; min-width: 0; }
+  .card-plant { font-size: 1.1rem; font-weight: 700; color: var(--green-dark); line-height: 1.2; }
+  .card-team { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+  .card-body { padding: 14px 16px; flex: 1; }
+  .card-desc { font-size: 0.85rem; color: #3a4a3a; line-height: 1.65; }
+
+  .card-footer {
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--green-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .visit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    background: var(--green-mid);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: background .15s;
+    flex-shrink: 0;
+  }
+  .visit-btn:hover { background: var(--green-dark); }
+  .visit-btn.no-url {
+    background: var(--border);
+    color: var(--muted);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .like-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all .15s;
+  }
+  .like-btn:hover, .like-btn.liked {
+    border-color: #e8a020;
+    color: #c07800;
+    background: #fffbf0;
+  }
+  .like-btn.liked { font-weight: 700; }
+
+  .card-time {
+    font-size: 0.72rem;
+    color: #aaa;
+  }
+
+  /* ── AI Helper ── */
+  .ai-section {
+    background: var(--card-bg);
+    border: 1.5px dashed var(--green-mid);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 28px;
+  }
+  .ai-section h3 {
+    color: var(--green-dark);
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-row {
+    display: flex;
+    gap: 8px;
+  }
+  .ai-input {
+    flex: 1;
+    padding: 9px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--green-pale);
+    outline: none;
+    color: var(--text);
+  }
+  .ai-input:focus { border-color: var(--green-mid); background: #fff; }
+  .ai-ask-btn {
+    padding: 9px 16px;
+    background: var(--green-mid);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .ai-ask-btn:hover { background: var(--green-dark); }
+  .ai-ask-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .ai-result {
+    margin-top: 12px;
+    background: var(--green-pale);
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    color: var(--text);
+    display: none;
+  }
+  .ai-result.show { display: block; }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty .big { font-size: 3rem; margin-bottom: 12px; }
+  .empty p { font-size: 0.9rem; line-height: 1.6; }
+
+  @media (max-width: 540px) {
+    .form-row { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 우리 반 식물 갤러리</h1>
+  <p>각 모둠이 만든 식물 소개 웹페이지를 모아보아요</p>
+</header>
+
+<main>
+
+  <!-- AI Helper -->
+  <div class="ai-section">
+    <h3>🤖 식물 궁금증 AI에게 물어보기</h3>
+    <div class="ai-row">
+      <input class="ai-input" id="ai-q" type="text" placeholder="예: 장미가 가시를 가진 이유는 뭐야?  /  선인장은 왜 사막에서 살아?">
+      <button class="ai-ask-btn" id="ai-btn" onclick="askAI()">물어보기</button>
+    </div>
+    <div class="ai-result" id="ai-result"></div>
+  </div>
+
+  <!-- Add Card Form -->
+  <div class="add-section">
+    <h2>➕ 우리 모둠 사이트 등록하기</h2>
+
+    <div class="form-row">
+      <div>
+        <label>모둠 이름</label>
+        <input id="f-team" type="text" placeholder="예: 3모둠, 초록잎 팀">
+      </div>
+      <div>
+        <label>소개할 식물 이름</label>
+        <input id="f-plant" type="text" placeholder="예: 장미, 선인장, 민들레">
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <label>식물 대표 이모지 선택</label>
+      <div class="plant-emojis" id="emoji-pick">
+        <span data-e="🌹">🌹</span><span data-e="🌻">🌻</span><span data-e="🌸">🌸</span>
+        <span data-e="🌿">🌿</span><span data-e="🍀">🍀</span><span data-e="🌵">🌵</span>
+        <span data-e="🌾">🌾</span><span data-e="🍄">🍄</span><span data-e="🌴">🌴</span>
+        <span data-e="🪴">🪴</span><span data-e="🌺">🌺</span><span data-e="🍁">🍁</span>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label>식물 한 줄 소개</label>
+        <textarea id="f-desc" placeholder="우리가 소개할 식물에 대해 짧게 써보세요!"></textarea>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label>Google Sites 웹페이지 주소 (URL)</label>
+        <input id="f-url" type="url" placeholder="https://sites.google.com/...">
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="addCard()">🌱 갤러리에 등록하기</button>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <h2>📚 모둠 갤러리</h2>
+      <span class="count-badge" id="count-badge">0개</span>
+    </div>
+    <div class="sort-row">
+      <button class="sort-btn active" onclick="setSort('new',this)">최신순</button>
+      <button class="sort-btn" onclick="setSort('like',this)">좋아요순</button>
+    </div>
+  </div>
+
+  <div class="cards-grid" id="gallery">
+    <div class="empty">
+      <div class="big">🪴</div>
+      <p>아직 등록된 사이트가 없어요.<br>위에서 우리 모둠 사이트를 먼저 등록해 보세요!</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── State ──
+  let cards = JSON.parse(localStorage.getItem('plant-cards') || '[]');
+  let likes = JSON.parse(localStorage.getItem('plant-likes') || '{}');
+  let selectedEmoji = '🌿';
+  let sortMode = 'new';
+
+  // ── Emoji picker ──
+  document.querySelectorAll('#emoji-pick span').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('#emoji-pick span').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedEmoji = el.dataset.e;
+    });
+  });
+  document.querySelector('#emoji-pick span[data-e="🌿"]').classList.add('selected');
+
+  // ── Add card ──
+  function addCard() {
+    const team  = document.getElementById('f-team').value.trim();
+    const plant = document.getElementById('f-plant').value.trim();
+    const desc  = document.getElementById('f-desc').value.trim();
+    const url   = document.getElementById('f-url').value.trim();
+
+    if (!team || !plant || !desc) {
+      alert('모둠 이름, 식물 이름, 소개 글을 모두 입력해 주세요!');
+      return;
+    }
+
+    const card = { id: Date.now(), team, plant, desc, url, emoji: selectedEmoji, time: Date.now() };
+    cards.unshift(card);
+    save();
+    render();
+
+    // Reset form
+    ['f-team','f-plant','f-desc','f-url'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  // ── Like ──
+  function toggleLike(id) {
+    likes[id] = !likes[id];
+    localStorage.setItem('plant-likes', JSON.stringify(likes));
+    render();
+  }
+
+  // ── Sort ──
+  function setSort(mode, btn) {
+    sortMode = mode;
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  // ── Save ──
+  function save() {
+    localStorage.setItem('plant-cards', JSON.stringify(cards));
+  }
+
+  // ── Render ──
+  function render() {
+    const gallery = document.getElementById('gallery');
+    const badge   = document.getElementById('count-badge');
+
+    let sorted = [...cards];
+    if (sortMode === 'like') {
+      sorted.sort((a, b) => (likes[b.id] ? 1 : 0) - (likes[a.id] ? 1 : 0) || b.time - a.time);
+    } else {
+      sorted.sort((a, b) => b.time - a.time);
+    }
+
+    badge.textContent = cards.length + '개';
+
+    if (cards.length === 0) {
+      gallery.innerHTML = `<div class="empty"><div class="big">🪴</div><p>아직 등록된 사이트가 없어요.<br>위에서 우리 모둠 사이트를 먼저 등록해 보세요!</p></div>`;
+      return;
+    }
+
+    gallery.innerHTML = sorted.map(c => {
+      const liked   = likes[c.id];
+      const timeStr = new Date(c.time).toLocaleDateString('ko-KR', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+      const hasUrl  = c.url && c.url.startsWith('http');
+
+      return `
+        <div class="plant-card">
+          <div class="card-top">
+            <div class="card-emoji">${c.emoji}</div>
+            <div class="card-title-area">
+              <div class="card-plant">${esc(c.plant)}</div>
+              <div class="card-team">${esc(c.team)}</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">${esc(c.desc)}</p>
+          </div>
+          <div class="card-footer">
+            ${hasUrl
+              ? `<a class="visit-btn" href="${esc(c.url)}" target="_blank" rel="noopener">🔗 사이트 방문</a>`
+              : `<span class="visit-btn no-url">URL 미등록</span>`
+            }
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike(${c.id})">
+                ${liked ? '⭐' : '☆'} 좋아요
+              </button>
+            </div>
+          </div>
+          <div style="padding:0 16px 10px">
+            <span class="card-time">${timeStr}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── AI Ask ──
+  async function askAI() {
+    const q = document.getElementById('ai-q').value.trim();
+    if (!q) return;
+    const btn = document.getElementById('ai-btn');
+    const result = document.getElementById('ai-result');
+    btn.disabled = true; btn.textContent = '생각 중...';
+    result.classList.remove('show');
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: '너는 초등학생과 중학생을 위한 친절한 식물 전문가야. 쉽고 재미있게 한국어로 답해줘. 답변은 3~5문장으로 짧고 명확하게 해줘. 이모지를 적절히 사용해.',
+          messages: [{ role: 'user', content: q }]
+        })
+      });
+      const data = await res.json();
+      const text = data.content?.[0]?.text || '답변을 가져오지 못했어요.';
+      result.innerHTML = text.replace(/\n/g, '<br>');
+      result.classList.add('show');
+    } catch(e) {
+      result.innerHTML = '⚠️ 연결에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+      result.classList.add('show');
+    }
+    btn.disabled = false; btn.textContent = '물어보기';
+  }
+
+  document.getElementById('ai-q').addEventListener('keydown', e => {
+    if (e.key === 'Enter') askAI();
+  });
+
+  // ── Init ──
+  render();
+</script>
+</body>
+</html>
