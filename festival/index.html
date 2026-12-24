@@ -13,6 +13,7 @@ body{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
 h1{font-size:26px;line-height:1.3;letter-spacing:-.02em}
 .lead{margin-top:8px;font-size:16px;color:#3b4654}
 .go{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:24px;border-radius:12px;background:#1f4e8c;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
+.sub{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:10px;background:#e3ecf7;color:#1f4e8c;font-size:16px;font-weight:700;text-decoration:none}
 .help{margin-top:28px;padding:16px;border:1px solid #cdd5df;border-radius:12px;background:#fff;font-size:15px}
 .help p+p{margin-top:8px}
 [hidden]{display:none}
@@ -20,8 +21,13 @@ h1{font-size:26px;line-height:1.3;letter-spacing:-.02em}
 </head>
 <body>
 <h1>2026 하남중 학예회 영상</h1>
-<p class="lead">학교 계정(@hanam.ms.kr)을 선택하면 영상 페이지가 열립니다.</p>
+<p class="lead">학교 계정(@hanam.ms.kr)으로 로그인하면 볼 수 있습니다.</p>
 <a class="go" id="go" href="#">영상 보러 가기</a>
+<div class="help" id="alt" hidden>
+<p><b>'현재 파일을 열 수 없습니다'가 나오면</b></p>
+<p>휴대폰에 구글 계정이 여러 개 로그인되어 있을 때 생기는 문제입니다. 아래 버튼으로 영상 폴더를 바로 열어 주세요.</p>
+<a class="sub" id="folder" href="#">폴더에서 영상 보기</a>
+</div>
 <div class="help" id="help" hidden>
 <p><b>버튼을 눌러도 넘어가지 않으면</b></p>
 <p id="and">화면 아래나 위의 <b>⋮</b>를 누르고 <b>다른 브라우저로 열기</b>를 선택하세요.</p>
@@ -29,8 +35,9 @@ h1{font-size:26px;line-height:1.3;letter-spacing:-.02em}
 </div>
 <script>
 var VIDEO = 'https://script.google.com/a/macros/hanam.ms.kr/s/AKfycbwYDGlNVA63oQUrit_pRDJCJDpJrr268wdzfKO_JLEQoV_oKW6AS6neJfKoZI5k2w6_GA/exec';
-// 계정 선택 화면을 거쳐 영상 페이지로 이동
-var LOGIN = 'https://accounts.google.com/AccountChooser?hd=hanam.ms.kr&continue=' + encodeURIComponent(VIDEO);
+// 앱스 스크립트는 계정 번호가 엇갈리면 열리지 않으므로 계정 선택을 거치지 않고 바로 연다
+// 드라이브 폴더는 계정이 여러 개여도 열리므로 계정 선택을 거친다
+var FOLDER = 'https://accounts.google.com/AccountChooser?hd=hanam.ms.kr&continue=' + encodeURIComponent('https://drive.google.com/drive/folders/1TwmLG_pOd9Yt74gbRY0XVUvgsJhf2oPd');
 var ua = navigator.userAgent, go = document.getElementById('go');
 if (/KAKAOTALK/i.test(ua)) {
   // 카카오톡 안에서는 휴대폰 기본 브라우저로 이 페이지를 다시 연다
@@ -42,8 +49,9 @@ if (/KAKAOTALK/i.test(ua)) {
   // 화면이 먼저 그려진 뒤 넘긴다
   window.addEventListener('load', function () { setTimeout(function () { location.href = out; }, 300); });
 } else {
-  go.href = LOGIN;
-  location.replace(LOGIN);
+  go.href = VIDEO;
+  document.getElementById('folder').href = FOLDER;
+  document.getElementById('alt').hidden = false;
 }
 </script>
 </body>
